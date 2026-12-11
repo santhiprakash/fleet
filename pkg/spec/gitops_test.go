@@ -2863,6 +2863,37 @@ software:
 		assert.ErrorContains(t, err, `duplicate fleet_maintained_apps slugs: [maccy/darwin]`)
 	})
 
+	t.Run("fleet_maintained_app_duplicate_slug_case_insensitive", func(t *testing.T) {
+		config := getTeamConfig([]string{"name", "software"})
+		config += `name: Test Team
+software:
+  fleet_maintained_apps:
+    - slug: maccy/darwin
+      self_service: true
+    - slug: Maccy/Darwin
+      self_service: false
+`
+		path, basePath := createTempFile(t, "", config)
+		_, err := GitOpsFromFile(path, basePath, appConfig, nopLogf)
+		assert.ErrorContains(t, err, `duplicate fleet_maintained_apps slugs: [maccy/darwin]`)
+	})
+
+	t.Run("fleet_maintained_app_distinct_slugs_accepted", func(t *testing.T) {
+		config := getTeamConfig([]string{"name", "software"})
+		config += `name: Test Team
+software:
+  fleet_maintained_apps:
+    - slug: zoom/darwin
+      self_service: true
+    - slug: Maccy/Darwin
+      self_service: false
+`
+		path, basePath := createTempFile(t, "", config)
+		result, err := GitOpsFromFile(path, basePath, appConfig, nopLogf)
+		require.NoError(t, err)
+		require.Len(t, result.Software.FleetMaintainedApps, 2)
+	})
+
 	t.Run("multibyte_display_name_at_rune_limit", func(t *testing.T) {
 		// 255 multibyte characters fit the utf8mb4 varchar(255) column, so they
 		// must be accepted even though they take more than 255 bytes

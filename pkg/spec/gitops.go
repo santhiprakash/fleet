@@ -3140,10 +3140,10 @@ func parseSoftware(top map[string]json.RawMessage, result *GitOps, baseDir strin
 			result.Software.FleetMaintainedApps = append(result.Software.FleetMaintainedApps, &resolved)
 		}
 	}
-	if duplicates := getDuplicateNames(
+	if duplicates := getDuplicateNamesBy(
 		result.Software.FleetMaintainedApps, func(a *fleet.MaintainedAppSpec) string {
 			return a.Slug
-		},
+		}, nameCollationKey,
 	); len(duplicates) > 0 {
 		multiError = multierror.Append(multiError, fmt.Errorf("duplicate fleet_maintained_apps slugs: %v", duplicates))
 	}

@@ -1,0 +1,1 @@
+- Fixed GitOps accepting the same Fleet-maintained app listed twice with different capitalization (e.g. `maccy/darwin` and `Maccy/Darwin`), which silently applied only the last entry; `fleetctl gitops` now rejects it as a duplicate slug.
