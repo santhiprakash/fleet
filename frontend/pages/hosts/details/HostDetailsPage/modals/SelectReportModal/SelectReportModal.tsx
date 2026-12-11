@@ -91,9 +91,13 @@ const SelectReportModal = ({
   const { currentUser, isObserverPlus } = useContext(AppContext);
 
   /*  Context team id might be different that host's team id
-  Observer plus must be checked against host's team id  */
+  Observer plus and technician must be checked against host's team id  */
   const isHostsTeamObserverPlus = currentUser
     ? permissions.isObserverPlus(currentUser, hostTeamId)
+    : false;
+
+  const isHostsTeamTechnician = currentUser
+    ? permissions.isTeamTechnician(currentUser, hostTeamId)
     : false;
 
   const canCreateReport =
@@ -102,7 +106,12 @@ const SelectReportModal = ({
 
   const [reportsFilter, setReportsFilter] = useState("");
 
-  if (isOnlyObserver && !isObserverPlus && !isHostsTeamObserverPlus) {
+  if (
+    isOnlyObserver &&
+    !isObserverPlus &&
+    !isHostsTeamObserverPlus &&
+    !isHostsTeamTechnician
+  ) {
     reportsAvailableToRun =
       reports?.filter((report) => report.observer_can_run === true) || [];
   }

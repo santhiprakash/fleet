@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import React from "react";
 
+import createMockTeam from "__mocks__/teamMock";
 import createMockUser from "__mocks__/userMock";
 import mockServer from "test/mock-server";
 import {
@@ -180,5 +181,55 @@ describe("SelectReportModal", () => {
 
     await screen.findByText("Report 1");
     expect(screen.queryByText("create a report")).not.toBeInTheDocument();
+  });
+
+  it("shows non-observer-runnable reports to a technician on the host's team", async () => {
+    mockServer.use(
+      createReportsHandler([
+        { id: 1, name: "Report 1", observer_can_run: false },
+      ])
+    );
+    const render = createCustomRenderer({
+      withBackendMock: true,
+      context: {
+        app: {
+          isOnlyObserver: true,
+          currentUser: createMockUser({
+            global_role: null,
+            fleets: [createMockTeam({ id: 1, role: "technician" })],
+          }),
+        },
+      },
+    });
+
+    render(<SelectReportModal {...baseProps} isOnlyObserver />);
+
+    expect(await screen.findByText("Report 1")).toBeInTheDocument();
+  });
+
+  it("hides non-observer-runnable reports from a technician of a different team", async () => {
+    mockServer.use(
+      createReportsHandler([
+        { id: 1, name: "Observer Report", observer_can_run: true },
+        { id: 2, name: "Hidden Report", observer_can_run: false },
+      ])
+    );
+    const render = createCustomRenderer({
+      withBackendMock: true,
+      context: {
+        app: {
+          isOnlyObserver: true,
+          currentUser: createMockUser({
+            global_role: null,
+            fleets: [createMockTeam({ id: 2, role: "technician" })],
+          }),
+        },
+      },
+    });
+
+    render(<SelectReportModal {...baseProps} isOnlyObserver />);
+
+    expect(await screen.findByText("Observer Report")).toBeInTheDocument();
+    expect(screen.queryByText("Hidden Report")).not.toBeInTheDocument();
   });
 });
