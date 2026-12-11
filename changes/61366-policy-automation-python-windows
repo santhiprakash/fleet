@@ -1,0 +1,1 @@
+- Fixed policy automations queueing Python (`.py`) scripts on failing Windows hosts; they are now skipped like `.sh` scripts, matching batch script runs.

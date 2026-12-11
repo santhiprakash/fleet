@@ -3587,6 +3587,7 @@ func (svc *Service) processScriptsForNewlyFailingPolicies(
 		hostPlatform := fleet.PlatformFromHost(hostPlatform)
 		lowerScriptName := strings.ToLower(scriptMetadata.Name)
 		if (hostPlatform == "windows" && strings.HasSuffix(lowerScriptName, ".sh")) ||
+			(hostPlatform == "windows" && strings.HasSuffix(lowerScriptName, ".py")) ||
 			(hostPlatform != "windows" && strings.HasSuffix(lowerScriptName, ".ps1")) {
 			logger.InfoContext(ctx, "script type does not match host platform")
 			continue
